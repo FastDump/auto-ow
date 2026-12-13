@@ -1,0 +1,6 @@
+# 只在打包 exe 时用；运行时什么都不用装
+pyinstaller
+opencv-python-headless
+numpy
+pyyaml
+mss

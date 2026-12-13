@@ -1,0 +1,15 @@
+# 构建产物
+build/
+dist/
+*.manifest
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 运行时
+run.log
+run.log.*
+.fg_lock

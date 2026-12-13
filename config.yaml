@@ -1,0 +1,100 @@
+# ---- 输入模式 ----
+mode: 1            # 1 = 系统键鼠（默认）   2 = yjs 硬件
+
+# ---- 主循环 ----
+tick_ms: 100       # 每 100 毫秒看一次屏幕
+debug: false       # true = 写 run.log（每帧匹配分数也记）
+
+
+# ---- 规则（顺序即优先级）----
+# roi 是比例：左、上、宽、高（0~1，相对当前屏幕）
+# act = actions.py 里的函数名
+rules:
+  # ---- 对局：必须先查，否则大厅里的语音按钮会抢 ─---
+  - img: restart.png
+    roi: [0.420, 0.845, 0.160, 0.150]   # 底部“重新开始”（只有房主有）
+    anchor: center-bottom
+    act: restart
+
+  - imgs: [win.png, win_early.png]        # 胜利：黄字大字（含淡入早期）
+    roi: [0.380, 0.150, 0.250, 0.430]
+    anchor: center-center
+    thresh: 0.80
+    act: open_lobby
+
+  - imgs: [lose.png, lose_early.png, draw.png]   # 战败 / 平局：红字（含淡入早期）
+    roi: [0.380, 0.150, 0.250, 0.430]
+    anchor: center-center
+    thresh: 0.80
+    optional: true
+    prep: red
+    act: open_lobby
+
+  - img: voice.png
+    roi: [0.000, 0.915, 0.180, 0.085]   # 左下角“加入比赛语音聊天”
+    anchor: left-bottom
+    thresh: 0.70                        # 淡入过程也能早点认出来
+    act: open_lobby
+
+  - img: infinity.png
+    roi: [0.941, 0.858, 0.041, 0.081]   # 右下角技能栏末尾的 ∞
+    anchor: right-bottom
+    act: press_shift
+  # ---- 进游戏流程 ----
+  - img: menu_start.png
+    roi: [0.426, 0.000, 0.147, 0.103]   # 主菜单顶部“开始”（带 OW 图标）
+    anchor: center-top
+    thresh: 0.80
+    multi: true
+    act: click
+
+  - img: menu_custom.png
+    roi: [0.208, 0.588, 0.123, 0.141]   # 更多模式页紫色卡片“自定游戏”
+    anchor: center-center
+    thresh: 0.80
+    multi: true
+    act: click
+
+  - img: menu_more.png
+    roi: [0.700, 0.071, 0.121, 0.124]   # 大厅标签栏“更多模式”
+    anchor: center-top
+    thresh: 0.80
+    multi: true
+    act: click
+
+  - img: menu_create.png
+    roi: [0.207, 0.150, 0.091, 0.200]   # 浏览游戏“+ 创建游戏”橙色按钮
+    anchor: left-top
+    thresh: 0.80
+    multi: true
+    act: click
+
+  - img: room_name.png
+    roi: [0.020, 0.420, 0.400, 0.300]   # 创建页左侧青色的房间名
+    anchor: center-center
+    thresh: 0.85
+    multi: true
+    act: prepare_import
+
+  - img: menu_settings.png
+    roi: [0.693, 0.210, 0.066, 0.112]   # 创建游戏右上第 2 个“设置”
+    anchor: center-top
+    thresh: 0.80
+    multi: true
+    act: click
+
+  - img: menu_import.png
+    roi: [0.600, 0.250, 0.330, 0.220]   # 设置页右侧第 2 个图标（下载箭头）
+    anchor: center-center
+    thresh: 0.80
+    multi: true
+    act: click
+
+  - img: menu_title.png
+    roi: [0.411, 0.360, 0.179, 0.115]   # 弹窗标题“导入游戏设置代码”
+    anchor: center-center
+    thresh: 0.80
+    multi: true
+    act: import_code
+
+  # ---- 对局中：右下角 ∞，按 shift 保活 ----
